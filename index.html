@@ -3,144 +3,595 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aterradores Lab — Software &amp; Experimentos</title>
-  <meta name="description" content="Laboratorio independiente de desarrollo de software, herramientas de IA y gráficos 3D en la web." />
+  <title>Aterradores Lab — Ingeniería Práctica &amp; Open Source</title>
+  <meta name="description" content="Laboratorio independiente de software ligero: agentes de IA con caché optimizado (Bruma Lab) y gráficos 3D offline para hardware modesto (Render3D Configurador)." />
   <style>
     :root {
-      --bg: #0b0d10;
-      --card: #12161c;
-      --border: #232a35;
+      --bg: #090c10;
+      --surface: #11161d;
+      --surface-2: #161d27;
+      --border: #232c3a;
       --text: #e6edf3;
       --muted: #8b949e;
       --accent: #38bdf8;
+      --accent-2: #34d399;
+      --accent-bg: rgba(56, 189, 248, 0.08);
+      --accent-2-bg: rgba(52, 211, 153, 0.08);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
+
+    a { color: inherit; }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(9, 12, 16, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    nav {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    nav a {
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    /* Main Layout */
     main {
-      max-width: 820px;
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
-      padding: 4.5rem 1.5rem 3rem;
+      padding: 4rem 1.5rem 3.5rem;
       flex: 1;
     }
-    .tag {
+
+    /* Hero */
+    .hero {
+      margin-bottom: 4rem;
+    }
+
+    .eyebrow {
       display: inline-block;
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
+      font-family: var(--mono);
+      font-size: 0.76rem;
       text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.08);
-      padding: 0.25rem 0.65rem;
+      background: var(--accent-bg);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.25rem 0.7rem;
       border-radius: 999px;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.2rem;
     }
+
     h1 {
-      font-size: clamp(2rem, 5vw, 3rem);
-      line-height: 1.15;
-      margin-bottom: 1rem;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.1rem;
     }
-    .lead {
+
+    .hero p {
       color: var(--muted);
       font-size: 1.08rem;
-      max-width: 620px;
-      margin-bottom: 2.75rem;
+      max-width: 680px;
+      margin-bottom: 1.75rem;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2.5rem;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
+
+    .hero-actions {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      flex-wrap: wrap;
+      gap: 0.85rem;
     }
-    .card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .card h2 {
-      font-size: 1.2rem;
-      margin-bottom: 0.5rem;
-    }
-    .card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 1.25rem;
-    }
-    .card a {
-      color: var(--accent);
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
       text-decoration: none;
       font-weight: 600;
       font-size: 0.92rem;
+      padding: 0.68rem 1.2rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .card a:hover { text-decoration: underline; }
-    .cta {
-      display: inline-block;
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
       background: var(--text);
       color: var(--bg);
-      text-decoration: none;
-      font-weight: 600;
-      padding: 0.7rem 1.25rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
+      border-color: var(--text);
     }
-    .cta:hover { opacity: 0.9; }
+
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    /* Section Header */
+    .section-title {
+      font-size: 0.82rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Project Cards */
+    .projects {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+
+    .project {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .project:hover { border-color: #36455a; }
+
+    .project-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .project-title-group h2 {
+      font-size: 1.55rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.25rem;
+    }
+
+    .repo-path {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .repo-path:hover { color: var(--accent); text-decoration: underline; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .badge-ai {
+      color: var(--accent);
+      background: var(--accent-bg);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-3d {
+      color: var(--accent-2);
+      background: var(--accent-2-bg);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .project-desc {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Specs Grid inside each project */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .spec-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .spec-box h3 {
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .spec-box p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Tech Tags */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    /* Project Links Row */
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .link-pill {
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--accent);
+      padding: 0.4rem 0.8rem;
+      border-radius: 7px;
+      background: var(--accent-bg);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      transition: background 0.15s ease;
+    }
+
+    .link-pill:hover { background: rgba(56, 189, 248, 0.16); }
+
+    .link-pill.secondary {
+      color: var(--muted);
+      background: transparent;
+      border-color: var(--border);
+      font-weight: 500;
+    }
+
+    .link-pill.secondary:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    /* Summary Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 3.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Philosophy */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .pillar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+    }
+
+    .pillar h3 {
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .pillar p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
     footer {
       border-top: 1px solid var(--border);
+      padding: 1.75rem 1.5rem;
       text-align: center;
       color: var(--muted);
-      font-size: 0.85rem;
-      padding: 1.5rem;
+      font-size: 0.86rem;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      .project { padding: 1.35rem; }
+      nav { gap: 0.85rem; font-size: 0.84rem; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <span class="tag">Open Source &amp; Software Lab</span>
-    <h1>Aterradores Lab</h1>
-    <p class="lead">
-      Desarrollo independiente enfocado en herramientas ligeras de IA, optimización para hardware modesto y aplicaciones web 3D sin dependencias pesadas.
-    </p>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        Aterradores Lab
+      </a>
+      <nav>
+        <a href="#proyectos">Proyectos</a>
+        <a href="#resumen">Resumen</a>
+        <a href="#filosofia">Filosofía</a>
+        <a href="https://github.com/Aterradores" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
 
-    <section class="grid">
-      <article class="card">
-        <div>
-          <h2>Bruma Lab</h2>
-          <p>Entorno modular de agentes de IA con optimización de caché de prompts, subagentes especializados y búsqueda integrada.</p>
+  <main>
+    <section class="hero">
+      <span class="eyebrow">Open Source · Low-Resource Engineering</span>
+      <h1>Software ligero que rinde en hardware real.</h1>
+      <p>
+        <strong>Aterradores Lab</strong> es un espacio independiente de desarrollo y experimentación enfocado en herramientas de IA eficientes en costos, optimización extrema para equipos modestos y aplicaciones web 3D sin dependencias pesadas ni servidores obligatorios.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#proyectos">Ver proyectos publicados</a>
+        <a class="btn btn-ghost" href="https://github.com/Aterradores" target="_blank" rel="noopener">Perfil en GitHub →</a>
+      </div>
+    </section>
+
+    <div class="section-title" id="proyectos">Proyectos publicados</div>
+
+    <section class="projects">
+      <!-- PROYECTO 1: BRUMA LAB -->
+      <article class="project" id="bruma-lab">
+        <div class="project-head">
+          <div class="project-title-group">
+            <h2>Bruma Lab</h2>
+            <a class="repo-path" href="https://github.com/Aterradores/bruma-lab" target="_blank" rel="noopener">
+              github.com/Aterradores/bruma-lab
+            </a>
+          </div>
+          <span class="badge badge-ai">AI Agents &amp; Prompt Caching</span>
         </div>
-        <a href="https://github.com/Aterradores/bruma-lab" target="_blank" rel="noopener">Ver en GitHub →</a>
+
+        <p class="project-desc">
+          Fork modificado y evolucionado de <em>DeepSeek Harness</em> diseñado para ejecutar flujos complejos de agentes de IA controlando al detalle el gasto de tokens, el enrutamiento de modelos y la búsqueda web local.
+        </p>
+
+        <div class="specs-grid">
+          <div class="spec-box">
+            <h3>Caché de prompts optimizado</h3>
+            <p>Estructura diseñada para maximizar la tasa de aciertos en caché (prompt cache hit) y reducir drásticamente el costo en sesiones largas de análisis y código.</p>
+          </div>
+          <div class="spec-box">
+            <h3>Subagentes y enrutamiento</h3>
+            <p>Delegación de tareas a subagentes especializados y selección inteligente de modelos según complejidad y ventana de uso.</p>
+          </div>
+          <div class="spec-box">
+            <h3>Integración con SearXNG</h3>
+            <p>Búsqueda web conectada a instancias de SearXNG para obtener contexto actualizado sin depender de APIs de búsqueda cerradas o costosas.</p>
+          </div>
+        </div>
+
+        <div class="tags">
+          <span class="tag">DeepSeek Harness Fork</span>
+          <span class="tag">Prompt Caching</span>
+          <span class="tag">Subagents</span>
+          <span class="tag">Model Routing</span>
+          <span class="tag">SearXNG</span>
+          <span class="tag">Open Source</span>
+        </div>
+
+        <div class="project-links">
+          <a class="link-pill" href="https://github.com/Aterradores/bruma-lab" target="_blank" rel="noopener">Ver repositorio →</a>
+          <a class="link-pill secondary" href="https://github.com/Aterradores/bruma-lab/commits" target="_blank" rel="noopener">Commits</a>
+          <a class="link-pill secondary" href="https://github.com/Aterradores/bruma-lab/issues" target="_blank" rel="noopener">Issues</a>
+          <a class="link-pill secondary" href="https://github.com/Aterradores/bruma-lab/releases" target="_blank" rel="noopener">Releases</a>
+        </div>
       </article>
 
-      <article class="card">
-        <div>
-          <h2>Render3D Configurador</h2>
-          <p>Configurador paramétrico de muebles en 3D construido en JavaScript puro y Three.js, pensado para correr offline y rápido.</p>
+      <!-- PROYECTO 2: RENDER3D CONFIGURADOR -->
+      <article class="project" id="render3d">
+        <div class="project-head">
+          <div class="project-title-group">
+            <h2>Render3D Configurador</h2>
+            <a class="repo-path" href="https://github.com/Aterradores/render3d-configurador" target="_blank" rel="noopener">
+              github.com/Aterradores/render3d-configurador
+            </a>
+          </div>
+          <span class="badge badge-3d">WebGL · Offline-First</span>
         </div>
-        <a href="https://github.com/Aterradores/render3d-configurador" target="_blank" rel="noopener">Ver en GitHub →</a>
+
+        <p class="project-desc">
+          Configurador paramétrico de muebles en 3D construido en JavaScript puro y Three.js r128. Pensado para cotizar y previsualizar piezas con materiales PBR directamente en el navegador, sin backend y corriendo fluido incluso en dispositivos con 2 GB de RAM.
+        </p>
+
+        <div class="specs-grid">
+          <div class="spec-box">
+            <h3>Arquitectura ultraligera (~1.13 MB)</h3>
+            <p>Empaquetado minimalista sin frameworks pesados ni pasos de compilación complejos; abre rápido y funciona 100% offline.</p>
+          </div>
+          <div class="spec-box">
+            <h3>Geometría paramétrica y PBR</h3>
+            <p>Ajuste dinámico de dimensiones, acabados y texturas PBR en tiempo real sobre Three.js r128 optimizado para bajo consumo de memoria.</p>
+          </div>
+          <div class="spec-box">
+            <h3>Cotización sin servidor</h3>
+            <p>Cálculo inmediato en cliente pensado para uso real en taller y atención a clientes, evitando costos de hosting o dependencias externas.</p>
+          </div>
+        </div>
+
+        <div class="tags">
+          <span class="tag">Vanilla JavaScript</span>
+          <span class="tag">Three.js r128</span>
+          <span class="tag">PBR Materials</span>
+          <span class="tag">Single-File / Offline</span>
+          <span class="tag">2 GB RAM Ready</span>
+          <span class="tag">Open Source</span>
+        </div>
+
+        <div class="project-links">
+          <a class="link-pill" href="https://github.com/Aterradores/render3d-configurador" target="_blank" rel="noopener">Ver repositorio →</a>
+          <a class="link-pill secondary" href="https://github.com/Aterradores/render3d-configurador/commits" target="_blank" rel="noopener">Commits</a>
+          <a class="link-pill secondary" href="https://github.com/Aterradores/render3d-configurador/issues" target="_blank" rel="noopener">Issues</a>
+          <a class="link-pill secondary" href="https://github.com/Aterradores/render3d-configurador/releases" target="_blank" rel="noopener">Releases</a>
+        </div>
       </article>
     </section>
 
-    <a class="cta" href="https://github.com/Aterradores" target="_blank" rel="noopener">Explorar perfil en GitHub</a>
+    <div class="section-title" id="resumen">Referencia rápida</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Proyecto</th>
+            <th>Categoría</th>
+            <th>Enfoque principal</th>
+            <th>Repositorio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Bruma Lab</strong></td>
+            <td>Agentes de IA</td>
+            <td>Prompt caching, subagentes, routing y SearXNG</td>
+            <td><a href="https://github.com/Aterradores/bruma-lab" target="_blank" rel="noopener">Aterradores/bruma-lab</a></td>
+          </tr>
+          <tr>
+            <td><strong>Render3D Configurador</strong></td>
+            <td>3D Web / Paramétrico</td>
+            <td>Three.js r128, PBR, cotización offline en 2 GB RAM</td>
+            <td><a href="https://github.com/Aterradores/render3d-configurador" target="_blank" rel="noopener">Aterradores/render3d-configurador</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title" id="filosofia">Principios del laboratorio</div>
+
+    <section class="pillars">
+      <div class="pillar">
+        <h3>Hardware real primero</h3>
+        <p>Si una herramienta solo corre bien en una máquina de gama alta o con servidores caros, todavía le falta optimización.</p>
+      </div>
+      <div class="pillar">
+        <h3>Cero relleno innecesario</h3>
+        <p>Prioridad a JavaScript puro, código legible y dependencias mínimas para que los proyectos sigan funcionando años después.</p>
+      </div>
+      <div class="pillar">
+        <h3>Build in Public</h3>
+        <p>Código abierto, pruebas reales y aprendizaje documentado desde Tegucigalpa, Honduras.</p>
+      </div>
+    </section>
   </main>
 
   <footer>
-    © 2026 Aterradores Lab · Tegucigalpa, Honduras
+    © 2026 <strong>Aterradores Lab</strong> · Tegucigalpa, Honduras ·
+    <a href="https://github.com/Aterradores" target="_blank" rel="noopener">github.com/Aterradores</a>
   </footer>
 </body>
-</html>  
+</html>
